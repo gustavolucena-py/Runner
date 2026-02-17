@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Running Performance</title>
+    <style>
+        /* CSS: Deixa o site com cara de aplicativo moderno */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: white;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background-color: #1e1e1e;
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            width: 350px;
+        }
+        h2 { text-align: center; color: #ff8800; }
+        .input-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-size: 0.9rem; color: #bbb; }
+        input {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background: #2d2d2d;
+            color: white;
+            font-size: 1rem;
+            box-sizing: border-box;
+        }
+        .row { display: flex; gap: 10px; }
+        button {
+            width: 100%;
+            padding: 12px;
+            margin-top: 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #ff8800;
+            color: #121212;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        button:hover { background-color: #ff8800; transform: scale(1.02); }
+        #resultado {
+            margin-top: 20px;
+            padding: 15px;
+            background: #2d2d2d;
+            border-radius: 8px;
+            display: none; /* Escondido até calcular */
+        }
+        .destaque { color: #ff8800; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Race Scorer</h2>
+    
+    <div class="input-group">
+        <label>Distância (km)</label>
+        <input type="number" id="distancia" placeholder="Ex: 10" step="0.1">
+    </div>
+
+    <div class="row">
+        <div class="input-group">
+            <label>Horas</label>
+            <input type="number" id="horas" value="0" min="0">
+        </div>
+        <div class="input-group">
+            <label>Minutos</label>
+            <input type="number" id="minutos" value="0" min="0" max="59">
+        </div>
+        <div class="input-group">
+            <label>Segundos</label>
+            <input type="number" id="segundos" value="0" min="0" max="59">
+        </div>
+    </div>
+
+    <button onclick="calcular()">Calcular Performance</button>
+
+    <div id="resultado">
+        <p>Distância: <span id="outDist" class="destaque"></span> km</p>
+        <p>Seu Pace: <span id="outPace" class="destaque"></span> min/km</p>
+        <hr style="border: 0.5px solid #444">
+        <p>Sua Nota: <span id="outNota" style="font-size: 1.5rem;" class="destaque"></span>/100</p>
+    </div>
+</div>
+
+<script>
+    // JavaScript: A lógica do seu código Python adaptada
+    function calcular() {
+        // 1. Pegar valores dos inputs
+        const d = parseFloat(document.getElementById('distancia').value);
+        const h = parseInt(document.getElementById('horas').value) || 0;
+        const m = parseInt(document.getElementById('minutos').value) || 0;
+        const s = parseInt(document.getElementById('segundos').value) || 0;
+
+        // Validação simples
+        if (!d || d <= 0) {
+            alert("Insira a distância percorrida!");
+            return;
+        }
+
+        // 2. Variáveis de referência (Pace Nota 10 e Nota 0)
+        const pace_nota_10 = 3.5;
+        const pace_nota_0 = 12.0;
+
+        // 3. Cálculo do tempo total em minutos
+        const tempo_total_min = (h * 60) + m + (s / 60);
+
+        // 4. Cálculo do Pace atual
+        const pace_atual = tempo_total_min / d;
+
+        // 5. Cálculo da Nota (Lógica condicional)
+        let nota;
+        if (pace_atual <= pace_nota_10) {
+            nota = 100.0;
+        } else if (pace_atual >= pace_nota_0) {
+            nota = 0.0;
+        } else {
+            // Regra de três inversa para a nota
+            nota = 100 * (pace_nota_0 - pace_atual) / (pace_nota_0 - pace_nota_10);
+        }
+
+        // 6. Exibir no HTML
+        document.getElementById('outDist').innerText = d.toFixed(2);
+        document.getElementById('outPace').innerText = pace_atual.toFixed(2);
+        document.getElementById('outNota').innerText = nota.toFixed(1);
+        
+        // Mostrar o quadro de resultado
+        document.getElementById('resultado').style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
